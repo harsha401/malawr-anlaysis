@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MVIS PRO | Explainable AI Cybersecurity Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+<body>
+<div class="glass-bg"></div>
+<div class="app-container">
+
+    <!-- ═══ SIDEBAR ═══ -->
+    <aside class="sidebar glass-panel">
+        <div class="brand">
+            <i class="ph-fill ph-hexagon"></i>
+            <div><h1>MVIS PRO</h1><span>Explainable AI Platform</span></div>
+        </div>
+        <nav class="nav-menu">
+            <a href="#" class="nav-item active" data-target="analyze">
+                <i class="ph ph-scan"></i> Analyze
+            </a>
+            <a href="#" class="nav-item" data-target="dashboard">
+                <i class="ph ph-chart-line-up"></i> Intelligence
+            </a>
+            <a href="#" class="nav-item" data-target="history">
+                <i class="ph ph-clock-counter-clockwise"></i> History
+            </a>
+        </nav>
+        <div class="system-status">
+            <div class="status-indicator online"></div>
+            <span>SANDBOX ACTIVE · OFFLINE</span>
+        </div>
+    </aside>
+
+    <!-- ═══ MAIN CONTENT ═══ -->
+    <main class="main-content">
+
+        <!-- ─── ANALYZE VIEW ─── -->
+        <section id="analyze" class="view active">
+            <header class="view-header">
+                <h2>Threat Analysis Sandbox</h2>
+                <p>Upload a binary for AI-driven Grad-CAM inspection with risk scoring & explainability.</p>
+            </header>
+
+            <div class="analyze-top-row">
+                <!-- Upload Zone -->
+                <div class="upload-panel glass-panel">
+                    <div class="drop-zone" id="drop-zone">
+                        <i class="ph ph-files"></i>
+                        <p>Analyze New File<br><span>Click to open dataset selector</span></p>
+                    </div>
+                    <div id="loading-overlay" class="loading-overlay hidden">
+                        <div class="spinner"></div>
+                        <p id="loading-text">Running AI Pipeline...</p>
+                    </div>
+                </div>
+
+                <!-- Risk Gauge + Verdict (visible after scan) -->
+                <div class="verdict-panel glass-panel hidden" id="verdict-panel">
+                    <div class="gauge-container">
+                        <svg class="gauge-svg" viewBox="0 0 200 120">
+                            <path d="M20,110 A90,90 0 0,1 180,110" fill="none" stroke="#1e293b" stroke-width="18" stroke-linecap="round"/>
+                            <path id="gauge-arc" d="M20,110 A90,90 0 0,1 180,110" fill="none" stroke="#10b981" stroke-width="18" stroke-linecap="round"
+                                  stroke-dasharray="283" stroke-dashoffset="283"/>
+                            <text x="100" y="95" text-anchor="middle" class="gauge-score" id="gauge-score-text">0</text>
+                            <text x="100" y="112" text-anchor="middle" class="gauge-label">THREAT SCORE</text>
+                        </svg>
+                    </div>
+                    <div class="verdict-text" id="verdict-text">--</div>
+                    <div class="risk-badge-container">
+                        <span class="badge" id="severity-badge">--</span>
+                        <span class="cache-tag hidden" id="cache-tag"><i class="ph ph-lightning"></i> Cached</span>
+                    </div>
+                </div>
+
+                <!-- File Metadata -->
+                <div class="meta-panel glass-panel hidden" id="results-meta">
+                    <div class="result-header">
+                        <h3>File Intelligence</h3>
+                        <button id="btn-export" class="btn-primary"><i class="ph ph-file-pdf"></i> PDF</button>
+                    </div>
+                    <div class="details-grid">
+                        <div class="detail-item full-width">
+                            <span class="label">MD5 Hash</span>
+                            <span class="value hash" id="pred-hash">--</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="label">File Size</span>
+                            <span class="value" id="pred-size">--</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="label tooltip-wrap">
+                                Shannon Entropy <i class="ph ph-question tooltip-icon"></i>
+                                <span class="tooltip-box">Entropy (bits) measures randomness. Values above 7 suggest packing or encryption.</span>
+                            </span>
+                            <span class="value" id="pred-entropy">--</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="label">Certainty Gap</span>
+                            <span class="value" id="pred-gap">--</span>
+                        </div>
+                    </div>
+                    <h4 class="mt-4">AI Top-3 Predictions</h4>
+                    <div class="predictions-list" id="pred-top3"></div>
+                    <div class="conf-interp glass-sub mt-4" id="conf-interp-box"></div>
+                </div>
+            </div>
+
+            <!-- ─── AI EXPLAINABILITY PANEL ─── -->
+            <div class="explain-panel glass-panel mt-4 hidden" id="explain-panel">
+                <div class="explain-header">
+                    <h3><i class="ph ph-brain"></i> AI Reasoning — Why This Prediction?</h3>
+                </div>
+                <p class="explain-text" id="explain-text">--</p>
+
+                <!-- Decision Pipeline -->
+                <div class="pipeline mt-4">
+                    <div class="pipe-step"><i class="ph ph-file-binary"></i><span>Binary Input</span></div>
+                    <div class="pipe-arrow"><i class="ph ph-arrow-right"></i></div>
+                    <div class="pipe-step"><i class="ph ph-image"></i><span>Grayscale Map</span></div>
+                    <div class="pipe-arrow"><i class="ph ph-arrow-right"></i></div>
+                    <div class="pipe-step"><i class="ph ph-brain"></i><span>CNN Inference</span></div>
+                    <div class="pipe-arrow"><i class="ph ph-arrow-right"></i></div>
+                    <div class="pipe-step tooltip-wrap"><i class="ph ph-fire"></i><span>Grad-CAM</span>
+                        <span class="tooltip-box">Grad-CAM highlights which image regions the CNN used to make its decision.</span>
+                    </div>
+                    <div class="pipe-arrow"><i class="ph ph-arrow-right"></i></div>
+                    <div class="pipe-step"><i class="ph ph-gauge"></i><span>Risk Engine</span></div>
+                    <div class="pipe-arrow"><i class="ph ph-arrow-right"></i></div>
+                    <div class="pipe-step active-step"><i class="ph ph-shield-warning"></i><span>Final Verdict</span></div>
+                </div>
+            </div>
+
+            <!-- ─── VISUALIZATIONS ─── -->
+            <div class="vis-row mt-4 hidden" id="results-visuals">
+                <div class="glass-panel vis-panel">
+                    <div class="vis-header">
+                        <h3 class="tooltip-wrap">
+                            Grad-CAM Overlay
+                            <i class="ph ph-question tooltip-icon"></i>
+                            <span class="tooltip-box">Grad-CAM shows which pixel regions most influenced the model's decision.</span>
+                        </h3>
+                        <div class="toggle-group">
+                            <label class="toggle-label">Smooth</label>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="heatmap-toggle">
+                                <span class="toggle-slider"></span>
+                            </label>
+                            <label class="toggle-label">Precise</label>
+                        </div>
+                        <div class="slider-container">
+                            <label>Opacity</label>
+                            <input type="range" id="opacity-slider" min="0" max="100" value="75">
+                        </div>
+                    </div>
+                    <div class="vis-images-grid">
+                        <div class="vis-item">
+                            <h4 class="vis-label-raw"><i class="ph ph-binary"></i> Raw Binary Visualization</h4>
+                            <div class="img-container">
+                                <img id="img-grayscale" src="" alt="Grayscale">
+                            </div>
+                        </div>
+                        <div class="vis-item">
+                            <h4 class="vis-label-gradcam"><i class="ph ph-fire"></i> AI Attention (Grad-CAM)</h4>
+                            <div class="img-container heatmap-wrapper">
+                                <img id="img-heatmap-base" src="" alt="Base">
+                                <img id="img-heatmap-overlay" src="" alt="Overlay" style="opacity:0.75">
+                            </div>
+                        </div>
+                        <div class="vis-item">
+                            <h4 class="vis-label-entropy tooltip-wrap">
+                                <i class="ph ph-wave-sine"></i> Entropy Distribution
+                                <i class="ph ph-question tooltip-icon"></i>
+                                <span class="tooltip-box">Block-wise entropy. Red = high randomness (packed/encrypted). Blue = structured/benign.</span>
+                            </h4>
+                            <div class="img-container">
+                                <img id="img-entropy-hm" src="" alt="Entropy Heatmap">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <h4>Byte Distribution Histogram</h4>
+                        <div class="img-container histogram-container">
+                            <img id="img-histogram" src="" alt="Histogram">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Behavior Panel -->
+                <div class="glass-panel behavior-panel mt-4">
+                    <h3><i class="ph ph-warning-circle text-danger"></i> Simulated Threat Behaviors</h3>
+                    <ul class="behavior-list" id="behavior-list"></ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- ─── DASHBOARD VIEW ─── -->
+        <section id="dashboard" class="view">
+            <header class="view-header">
+                <h2>Global Intelligence</h2>
+                <p>Aggregated real-time metrics from all scans in this session.</p>
+            </header>
+            <div class="stats-grid">
+                <div class="stat-card glass-panel">
+                    <span class="label">Total Processed</span>
+                    <h3 id="stat-scanned">0</h3>
+                </div>
+                <div class="stat-card glass-panel">
+                    <span class="label">Threats Detected</span>
+                    <h3 id="stat-threats" class="text-danger">0</h3>
+                </div>
+            </div>
+            <div class="charts-grid mt-4">
+                <div class="chart-panel glass-panel">
+                    <h3>Family Distribution</h3>
+                    <canvas id="pieChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- ─── HISTORY VIEW ─── -->
+        <section id="history" class="view">
+            <header class="view-header">
+                <h2>Scan History</h2>
+                <p>All files analyzed in this and previous sessions.</p>
+            </header>
+            <div class="history-table-container glass-panel">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>Filename</th>
+                            <th>Prediction</th>
+                            <th>Confidence</th>
+                            <th>Score</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-body"></tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<!-- ═══ SAMPLE DATASET MODAL ═══ -->
+<div class="modal-overlay hidden" id="sample-modal">
+    <div class="modal-content glass-panel">
+        <div class="modal-header">
+            <h2><i class="ph ph-folder-open"></i> Sample Dataset Selection</h2>
+            <button class="btn-close" id="btn-close-modal"><i class="ph ph-x"></i></button>
+        </div>
+        <div class="modal-controls">
+            <div class="search-box">
+                <i class="ph ph-magnifying-glass"></i>
+                <input type="text" id="sample-search" placeholder="Search filename...">
+            </div>
+            <div class="filter-box">
+                <select id="sample-type-filter">
+                    <option value="all">All Types</option>
+                    <option value=".bytes">.bytes files</option>
+                    <option value=".bin">.bin files</option>
+                </select>
+            </div>
+        </div>
+        <div class="sample-grid" id="sample-grid">
+            <div class="spinner"></div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-secondary" id="btn-manual-upload">
+                <i class="ph ph-upload-simple"></i> Upload from Computer
+            </button>
+            <input type="file" id="file-input" accept=".bytes,.bin" hidden>
+        </div>
+    </div>
+</div>
+
+<button class="btn-pmode" id="btn-pmode"><i class="ph ph-presentation-chart"></i> Presentation Mode</button>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
