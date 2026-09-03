@@ -1,6 +1,6 @@
 # Malware Visual Intelligence System (MVIS)
 
-A professional-grade, locally hosted cybersecurity SOC dashboard that simulates advanced AI-based malware analysis through binary visualization and structural inspection.
+* A professional-grade, locally hosted cybersecurity SOC dashboard that simulates advanced AI-based malware analysis through binary visualization and structural inspection.
 
 ## Features
 
